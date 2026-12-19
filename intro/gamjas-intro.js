@@ -95,7 +95,7 @@
     var c = document.createElement('canvas'); c.style.display = 'block';
     d.appendChild(c);
     var hint = document.createElement('div');
-    hint.style.cssText = 'position:absolute;right:14px;bottom:10px;font:12px/1.2 system-ui,sans-serif;color:#e8dcc4;opacity:0;transition:opacity .3s;letter-spacing:.08em;pointer-events:none';
+    hint.style.cssText = 'position:absolute;right:14px;bottom:10px;font:max(12px,4vh)/1.2 system-ui,sans-serif;color:#e8dcc4;opacity:0;transition:opacity .3s;letter-spacing:.08em;pointer-events:none';
     hint.textContent = 'SKIP ▸';
     d.appendChild(hint);
     (document.body || document.documentElement).appendChild(d);
@@ -315,9 +315,9 @@
       d.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:' + ((o.zIndex || 2147483000) + 1) +
         ';background:#120d0a;color:#efe4cc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;font-family:system-ui,"Malgun Gothic","Apple SD Gothic Neo",sans-serif';
       var a = document.createElement('div'); a.textContent = (o.label && o.label[0]) || 'Tap to Start';
-      a.style.cssText = 'font-size:clamp(20px,4.2vw,34px);letter-spacing:.12em;font-weight:600';
+      a.style.cssText = 'font-size:clamp(20px,4.2vw,max(34px,5.4vh));letter-spacing:.12em;font-weight:600';
       var b = document.createElement('div'); b.textContent = (o.label && o.label[1]) || '눌러서 시작';
-      b.style.cssText = 'font-size:clamp(13px,2.4vw,18px);opacity:.7;letter-spacing:.2em';
+      b.style.cssText = 'font-size:clamp(13px,2.4vw,max(18px,4.2vh));opacity:.7;letter-spacing:.2em';
       d.appendChild(a); d.appendChild(b);
       if (!reducedMotion()) { try { a.animate([{ opacity: 1 }, { opacity: 0.45 }, { opacity: 1 }], { duration: 1600, iterations: Infinity }); } catch (e) {} }
       (document.body || document.documentElement).appendChild(d);

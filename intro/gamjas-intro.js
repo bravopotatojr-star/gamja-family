@@ -169,7 +169,7 @@
     if (mode === 'full') markSeen(o);
     var muted = !!o.muted, vol = o.volume != null ? o.volume : 0.9;
     // start audio synchronously (inside the caller's gesture)
-    var aud = null;
+    var aud = null, picT = 0, soundTap = -1e9;
     if (!muted) {
       try {
         aud = new Audio(base(o) + (mode === 'full' ? 'intro_gamjas.mp3' : 'logo_gamjas.mp3'));
@@ -177,7 +177,8 @@
         var pr = aud.play(); if (pr && pr.catch) pr.catch(function () {});
       } catch (e) { aud = null; }
       // D-239: if the browser refused (no activation yet), try again on the next real tap/key
-      if (aud) onRelease = function () { if (aud && aud.paused && !aud.ended && aud.currentTime === 0) { var q = aud.play(); if (q && q.catch) q.catch(function () {}); } };
+      // 감자 패밀리(결정 167): 문 없이 바로 틀면 소리는 막혀 있다. 처음 누르면 그림이 가 있는 곳부터 소리를 켜고(tapSound), 그 누름으로는 건너뛰지 않는다
+      if (aud) onRelease = function () { if (aud && aud.paused && !aud.ended && aud.currentTime === 0) { if (o.tapSound && picT > 0) { try { aud.currentTime = picT / 1000; } catch (e) {} soundTap = performance.now(); } var q = aud.play(); if (q && q.catch) q.catch(function () {}); } };
     }
     blocking++;
     var L = makeLayer(o), g = L.cv.getContext('2d');
@@ -189,13 +190,13 @@
         if (!ok) { finish(); return; }
         // picture follows the sound clock (sound started inside the gesture)
         var t0 = performance.now() - (aud && !aud.paused ? Math.min(aud.currentTime * 1000, HIT - 400) : 0), skipAt = -1, raf = 0, done = false;
-        function skip() { if (skipAt < 0 && performance.now() - t0 > SKIP_ARM) skipAt = performance.now() - t0; }
+        function skip() { if (o.tapSound && performance.now() - soundTap < 500) return; if (skipAt < 0 && performance.now() - t0 > SKIP_ARM) skipAt = performance.now() - t0; }
         onAnyInput = skip;
         var padWas = padPressed();
         function frame(now) {
           if (done) return;
           raf = requestAnimationFrame(frame);
-          var t = now - t0;
+          var t = now - t0; picT = t;
           // stay on the sound's clock (re-sync if drift > 40 ms) so cuts land on the beats
           if (aud && skipAt < 0 && !aud.paused && !aud.ended && aud.currentTime > 0 && Math.abs(aud.currentTime * 1000 - t) > 40) { t0 = now - aud.currentTime * 1000; t = now - t0; }
           var pad = padPressed(); if (pad && !padWas) skip(); padWas = pad;
